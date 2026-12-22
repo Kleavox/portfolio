@@ -5,6 +5,7 @@ import { NodeIO } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import { MeshoptDecoder } from "meshoptimizer";
 import { BOARD_SPECS } from "./specs.mjs";
+import { readGlbJson, stripMetadata } from "./strip.mjs";
 import { collectEntities, validateStructure } from "./validate.mjs";
 
 const io = new NodeIO()
@@ -32,6 +33,12 @@ describe.each(Object.entries(BOARD_SPECS))("aset %s", (id, spec) => {
 
   it("cocok dengan spesifikasi papan", async () => {
     expect(validateStructure(await io.read(file), spec)).toEqual([]);
+  });
+
+  it("tidak membawa metadata eksportir", () => {
+    const glb = readFileSync(file);
+    expect(readGlbJson(glb).asset).toEqual({ version: "2.0" });
+    expect(stripMetadata(glb).equals(glb)).toBe(true);
   });
 
   it("sinkron dengan models.generated.ts", async () => {

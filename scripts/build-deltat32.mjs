@@ -5,9 +5,14 @@ import { join, resolve } from "node:path";
 import { NodeIO } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import { mergeDocuments } from "@gltf-transform/functions";
+import { DESIGNATOR } from "./models/normalize.mjs";
 
-const KICAD = "C:/Program Files/KiCad/10.0/bin/kicad-cli.exe";
-const SOURCE = "D:/Project/DeltaT32/Hardwares";
+const KICAD = process.env.KICAD_CLI || "kicad-cli";
+const SOURCE = process.env.DELTAT32_HARDWARE;
+if (!SOURCE) {
+  console.error("Set DELTAT32_HARDWARE to the folder that holds the deltaT32 KiCad projects.");
+  process.exit(1);
+}
 const CACHE = resolve("node_modules/.cache/deltat32");
 const OUT = join(CACHE, "deltat32.source.glb");
 
@@ -184,8 +189,8 @@ function nameLayers(doc, id) {
 }
 
 mkdirSync(CACHE, { recursive: true });
-if (!existsSync(KICAD)) {
-  console.error(`kicad-cli not found at ${KICAD}`);
+if (/[\\/]/.test(KICAD) && !existsSync(KICAD)) {
+  console.error(`kicad-cli not found at ${KICAD}; set KICAD_CLI or put kicad-cli on PATH`);
   process.exit(1);
 }
 
@@ -195,7 +200,9 @@ for (const board of BOARDS) {
   const doc = await io.read(glb);
   const layers = nameLayers(doc, board.id);
   const box = sceneBox(doc.getRoot().listScenes()[0]);
-  built.push({ ...board, doc, layers, box });
+  const names = doc.getRoot().listNodes().map((node) => node.getName());
+  const refs = [...new Set(names.filter((name) => DESIGNATOR.test(name)))];
+  built.push({ ...board, doc, layers, box, refs });
   console.log(`${board.file}: ${layers.length} lapisan dinamai`);
 }
 

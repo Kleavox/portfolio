@@ -11,7 +11,7 @@ const isIdentity = (m) => m.every((v, i) => Math.abs(v - IDENTITY[i]) < 1e-9);
 
 export const isJunkName = (name) => !name || JUNK.test(name);
 
-export function isBoundary(child, parent) {
+function isBoundary(child, parent) {
   const name = child.getName();
   const parentName = parent.getName();
   if (isJunkName(name)) return false;
@@ -19,7 +19,7 @@ export function isBoundary(child, parent) {
   return name !== parentName && name !== `${parentName}_mesh` && name !== `${parentName}_Mesh`;
 }
 
-export function collapseEntity(entity) {
+function collapseEntity(entity) {
   const sealed = DESIGNATOR.test(entity.getName());
   const invRoot = mat4.invert(mat4.create(), entity.getWorldMatrix());
   const nested = [];

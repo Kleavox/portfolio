@@ -3,15 +3,17 @@ import Meta from "../components/Meta";
 
 export default function NotFound() {
   return (
-    <section className="mx-auto max-w-5xl px-6 py-32 text-center">
+    <section className="mx-auto max-w-6xl px-5 py-24 sm:px-8">
       <Meta title="Not found" description="No route to that page." />
-      <p className="font-mono text-xs text-muted">404</p>
-      <h1 className="kvx-heading mt-4">No route to that page.</h1>
+      <h1 className="kvx-title">No route to that page.</h1>
       <Link
         to="/"
-        className="mt-8 inline-flex min-h-12 items-center font-mono text-sm text-accent hover:underline"
+        className="kvx-ui group mt-8 inline-flex min-h-11 items-center gap-2 text-base text-muted transition-colors hover:text-ink"
       >
-        ← back home
+        <span aria-hidden="true" className="transition-transform group-hover:-translate-x-0.5">
+          ←
+        </span>
+        Back to the home page
       </Link>
     </section>
   );

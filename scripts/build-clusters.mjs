@@ -6,13 +6,16 @@ import { fileURLToPath } from "node:url";
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
 const OUT = resolve(SCRIPT_DIR, "../app/src/data/clusters.generated.ts");
 
+const HARDWARE = process.env.DELTAT32_HARDWARE;
+if (!HARDWARE) {
+  console.error("Set DELTAT32_HARDWARE to the folder that holds the deltaT32 KiCad projects.");
+  process.exit(1);
+}
+
 const SOURCES = {
-  keel: "D:/Project/Keel/hardware/deltaT26.kicad_pcb",
-  fides: "D:/Project/Fides/hardware/deltaT35.kicad_pcb",
-  interim: "D:/Project/Interim/DeltaT52/DeltaT52.kicad_pcb",
   deltat32: [
-    "D:/Project/DeltaT32/Hardwares/esp-unit-c3-v3/esp-unit-c3-v3.kicad_pcb",
-    "D:/Project/DeltaT32/Hardwares/sensor-bmi-v2/sensor-bmi-v2.kicad_pcb",
+    resolve(HARDWARE, "esp-unit-c3-v3/esp-unit-c3-v3.kicad_pcb"),
+    resolve(HARDWARE, "sensor-bmi-v2/sensor-bmi-v2.kicad_pcb"),
   ],
 };
 
@@ -234,7 +237,7 @@ const body = Object.entries(boards)
 
 writeFileSync(
   OUT,
-  `\nexport const BOARD_CLUSTERS = {\n${body}\n} as const;\n\nexport type ClusteredBoardId = keyof typeof BOARD_CLUSTERS;\n`,
+  `\nexport const BOARD_CLUSTERS = {\n${body}\n} as const;\n`,
   "utf8",
 );
 

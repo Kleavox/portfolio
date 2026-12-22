@@ -1,0 +1,84 @@
+{
+  "origin": "https://kleavox.xyz",
+  "profile": {
+    "name": "Hafidh Musyafa",
+    "headline": "Computer engineer working across hardware, software and self-hosted infrastructure.",
+    "intro": "I design circuit boards and run my own servers for the tools I use every day.",
+    "facts": [
+      { "label": "Now", "text": "Working as a developer" },
+      { "label": "Studied", "text": "Computer Engineering, Universitas Negeri Semarang" },
+      { "label": "Based in", "text": "Indonesia" }
+    ],
+    "email": "hello@kleavox.xyz",
+    "github": "https://github.com/Kleavox",
+    "linkedin": "https://www.linkedin.com/in/hmus122/"
+  },
+  "selected": ["deltat32", "pawl", "dnsea"],
+  "groups": [
+    { "title": "Infrastructure and self-hosted", "projects": ["pawl", "dnsea", "homelab"] },
+    { "title": "Apps", "projects": ["kleavox-monorepo", "doswall", "dogoes"] }
+  ],
+  "projects": [
+    {
+      "slug": "deltat32",
+      "name": "deltaT32",
+      "description": "A modular ESP32-C3 board with a plug-in sensor board (BMI270 IMU, LIS3MDL magnetometer, MAX30102 heart-rate sensor). Designed in KiCad, fabricated and assembled.",
+      "status": "fabricated, archived",
+      "stack": "ESP32-C3, KiCad",
+      "repo": "https://github.com/Kleavox/deltaT32",
+      "model": "deltat32"
+    },
+    {
+      "slug": "pawl",
+      "name": "Pawl",
+      "summary": "OpenID Connect login provider for the apps I self-host.",
+      "description": "My own OpenID Connect login provider. Every self-hosted app I run signs in through Pawl, with passkeys offered first, and each app has its own allowlist of who may use it. Passwords are stretched with Argon2 in the browser, so they never reach the server.",
+      "status": "in daily use",
+      "stack": "TypeScript, Cloudflare Workers, D1, Rust (WebAssembly)",
+      "repo": "https://github.com/Kleavox/Pawl"
+    },
+    {
+      "slug": "dnsea",
+      "name": "dnsea",
+      "summary": "Self-service encrypted DNS sign-up for AdGuard Home.",
+      "description": "Self-service sign-up for AdGuard Home's encrypted DNS. People sign in with any OIDC provider, accept an invite, and get their own private DNS-over-HTTPS address. Admin access uses a password with TOTP, and all state is stored encrypted.",
+      "status": "v0.1.0 released, MIT licensed",
+      "stack": "Go (standard library only), Docker, AdGuard Home",
+      "repo": "https://github.com/Kleavox/dnsea"
+    },
+    {
+      "slug": "homelab",
+      "name": "Homelab",
+      "summary": "A Raspberry Pi at home and a small VPS, joined over a private network. Apps run in containers behind a reverse proxy, with my own DNS and sign-in through Pawl."
+    },
+    {
+      "slug": "kleavox-monorepo",
+      "name": "Kleavox monorepo",
+      "status": "archived",
+      "summary": "An earlier set of services on Cloudflare: sign-in, short links, temporary file sharing and server monitoring. Built with TypeScript, Workers, D1, R2 and Go.",
+      "repo": "https://github.com/Kleavox/kleavox-monorepo"
+    },
+    {
+      "slug": "doswall",
+      "name": "Doswall",
+      "status": "shipped",
+      "summary": "A lecturer wallboard: live attendance status and campus announcements on TV screens, with location-aware check-in. Built with Flutter.",
+      "repo": "https://github.com/doswall/doswall-mobile"
+    },
+    {
+      "slug": "dogoes",
+      "name": "DoGoes",
+      "status": "archived",
+      "summary": "The original Android version of the wallboard, built in Kotlin before it was rewritten in Flutter.",
+      "repo": "https://github.com/Kleavox/DoGoes"
+    }
+  ],
+  "about": {
+    "text": "I'm a computer engineer interested in how the parts of a system fit together, from circuit boards to the software and servers that run on them. Most of my projects start with a small problem of my own, and a few have grown into tools other people use as well.",
+    "timeline": [
+      { "date": "Aug 2022", "text": "started Computer Engineering at Universitas Negeri Semarang" },
+      { "date": "Aug 2026", "text": "graduated and started working as a developer" }
+    ]
+  },
+  "contact": "Email is the best way to reach me, for work or anything about these projects."
+}

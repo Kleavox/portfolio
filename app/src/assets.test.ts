@@ -43,3 +43,23 @@ describe("shipped SVG assets", () => {
     expect(offenders).toEqual([]);
   });
 });
+
+describe("pictures the pages link to", () => {
+  const content = JSON.parse(readFileSync(resolve(HERE, "data/content.json"), "utf8")) as {
+    projects: { slug: string; model?: string }[];
+  };
+
+  it.each(content.projects.filter((project) => project.model).map((project) => project.slug))(
+    "has a light and a dark board picture for %s",
+    (slug) => {
+      const shipped = readdirSync(join(PUBLIC, "work"));
+      expect(shipped).toEqual(expect.arrayContaining([`${slug}-light.webp`, `${slug}-dark.webp`]));
+    },
+  );
+
+  it("has the touch icon the page links to", () => {
+    const html = readFileSync(resolve(HERE, "../index.html"), "utf8");
+    expect(html).toContain('rel="apple-touch-icon" href="/apple-touch-icon.png"');
+    expect(readdirSync(PUBLIC)).toContain("apple-touch-icon.png");
+  });
+});

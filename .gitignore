@@ -1,16 +1,11 @@
 node_modules/
-dist/
 .wrangler/
+.dev.vars
 .env
 .env.*
-!.env.example
-.dev.vars
+dist/
 *.tsbuildinfo
-.wrangler-deploy/
+
+# Editors and operating systems
 .vscode/
 .DS_Store
-
-.superpowers/
-docs/
-
-node_modules/.cache/

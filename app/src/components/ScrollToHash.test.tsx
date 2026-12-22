@@ -21,14 +21,14 @@ function renderAt(path: string) {
   return render(
     <MemoryRouter initialEntries={[path]}>
       <ScrollToHash />
-      <section id="hardware">boards</section>
+      <section id="work">work</section>
     </MemoryRouter>,
   );
 }
 
 describe("ScrollToHash", () => {
   it("scrolls to the element named by the fragment", () => {
-    renderAt("/#hardware");
+    renderAt("/#work");
     expect(scrollIntoView).toHaveBeenCalledOnce();
     expect(scrollIntoView).toHaveBeenCalledWith({ behavior: "smooth" });
   });
@@ -44,7 +44,7 @@ describe("ScrollToHash", () => {
       removeEventListener: () => {},
       dispatchEvent: () => false,
     });
-    renderAt("/#hardware");
+    renderAt("/#work");
     expect(scrollIntoView).toHaveBeenCalledWith({ behavior: "auto" });
   });
 
@@ -72,12 +72,12 @@ describe("ScrollToHash", () => {
       <MemoryRouter initialEntries={["/"]}>
         <ScrollToHash />
         <Probe />
-        <section id="hardware">boards</section>
+        <section id="work">work</section>
       </MemoryRouter>,
     );
     expect(scrollTo).not.toHaveBeenCalled();
 
-    act(() => go("/hardware/keel"));
+    act(() => go("/work/pawl"));
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: "smooth" });
   });
 
@@ -91,11 +91,11 @@ describe("ScrollToHash", () => {
       <MemoryRouter initialEntries={["/"]}>
         <ScrollToHash />
         <Probe />
-        <section id="hardware">boards</section>
+        <section id="work">work</section>
       </MemoryRouter>,
     );
 
-    act(() => go("/#hardware"));
+    act(() => go("/#work"));
     expect(scrollTo).not.toHaveBeenCalled();
     expect(scrollIntoView).toHaveBeenCalled();
   });

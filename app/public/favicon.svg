@@ -1,6 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
-  <title>kleavox</title>
-  <rect width="32" height="32" rx="8" fill="#070908" />
-  <path d="M9 9l7 7-7 7" fill="none" stroke="#a3e635" stroke-opacity="0.4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
-  <path d="M16 9l7 7-7 7" fill="none" stroke="#a3e635" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+  <title>Hafidh Musyafa</title>
+  <style>
+    .tile { fill: #fbfaf6 }
+    .trace { stroke: #1d3f8c }
+    .pad { fill: #fbfaf6; stroke: #1b1a18 }
+    @media (prefers-color-scheme: dark) {
+      .tile { fill: #1c1c1d }
+      .trace { stroke: #8fb5f5 }
+      .pad { fill: #1c1c1d; stroke: #ececea }
+    }
+  </style>
+  <rect class="tile" width="32" height="32" rx="7" />
+  <path class="trace" d="M8 24h10l6-6V8" fill="none" stroke-width="4" stroke-linejoin="round" />
+  <circle class="pad" cx="8" cy="24" r="3.75" stroke-width="3.5" />
+  <circle class="pad" cx="24" cy="8" r="3.75" stroke-width="3.5" />
 </svg>

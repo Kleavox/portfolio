@@ -1,91 +1,72 @@
 # Portfolio
 
-Personal portfolio site, served at `port.<root-domain>` and routed through the
-Kleavox gateway. Extracted from the Kleavox monorepo so personal data lives in
-this private repository only; the gateway connects to it purely by worker name.
+<https://kleavox.xyz>, one Cloudflare Worker. `www` redirects to the root.
 
-## Layout
+## Structure
 
-| Path       | Contents                                                               |
-| ---------- | ------------------------------------------------------------------------- |
-| `app/`     | Vite + React + Tailwind v4 site, with react-three-fiber board viewers     |
-| `worker/`  | Cloudflare Worker: serves the built site + `/api/contact` (Resend)        |
-| `scripts/` | GLB compression pipeline, route emitter, bundle budget check              |
+| Path                        | What                                                               |
+| --------------------------- | ------------------------------------------------------------------ |
+| `app/`                      | the site: Vite, React, Tailwind 4, three.js for the board viewer   |
+| `app/src/data/content.json` | all copy, the project list and `origin`                            |
+| `app/src/styles/global.css` | colour tokens (light and dark), fonts, the few custom classes      |
+| `app/public/`               | favicon, touch icon, `og/` cards, `work/` board pictures, `models/` |
+| `worker/`                   | the Worker: `www` 301, `/health`, then the static files            |
+| `scripts/`                  | route emitter, budget check, OG and picture builder, GLB pipeline  |
 
-## Local development
+## Commands
+
+Node 26, pnpm 12.29.0.
 
 ```bash
 pnpm install
-pnpm --filter @portfolio/app build
-pnpm dev   # wrangler dev for the worker, serving app/dist
+pnpm --filter @portfolio/app dev     # Vite only, no Worker
+pnpm --filter @portfolio/app build && pnpm dev   # the Worker on app/dist, port 8787
+pnpm typecheck
+pnpm lint                             # oxlint
+pnpm test                             # scripts + worker, then the app
+pnpm build                            # test, build, emit routes, worker dry run, budget
 ```
 
-No env vars are needed to build or browse the site locally: the contact
-form's Turnstile widget falls back to Cloudflare's public always-pass test
-site key when `PUBLIC_TURNSTILE_SITE_KEY` is unset. Actually submitting the
-form still needs a matching `TURNSTILE_SECRET_KEY` and a working
-`RESEND_API_KEY` in `worker/.dev.vars` (gitignored, not provided) — the
-worker has no local no-op fallback, so without them the Resend call fails
-and the form reports a delivery error.
-
-## Board models
-
-Each hardware page renders its PCB as an interactive 3D model built from real
-KiCad exports. The source GLBs live outside this repo, in `D:\Project\PCBModel`,
-and are large — about 22.4 MB across the three boards. The pipeline in
-`scripts/models/` compresses them roughly tenfold, down to about 2.2 MB total,
-while keeping every electronic component as a separately named, addressable
-node: 41 reference designators on Keel, 54 on Interim, 16 on Fides, each
-still selectable and labelled after compression.
-
-```bash
-pnpm models:build
-```
-
-The interesting part isn't the compression ratio, it's that the pipeline
-refuses to emit a broken model. The build fails if a designator goes missing,
-if a raw OpenCASCADE export label survives instead of being renamed, if an
-expected board layer (silkscreen, soldermask, copper, pads) is missing, or if
-any component's bounding-box centre drifts more than 0.01 mm from the source
-— a proxy for accidentally moving a part while simplifying the mesh. The
-compressed output is committed to `app/public/models/`, so a normal
-`pnpm build` never needs the source folder or this script at all.
+`pnpm build` fails if the initial JS goes over 100 KB gzip.
 
 ## Deploy
 
-The worker name MUST be `${WORKER_PREFIX}-portfolio` — the Kleavox gateway's
-`PORTFOLIO` service binding targets that exact name, and the `port.<domain>`
-custom domain is attached to it. Redeploying under the same name keeps both.
+A push to `main` deploys (`.github/workflows/deploy.yml`, also runnable by hand
+from `main`): `pnpm build`, then `wrangler deploy --strict`. `ci.yml` runs on pull
+requests and pushes to `main`: install, typecheck, build.
 
-GitHub environment `production` needs:
+Repository secrets, nothing else:
 
-Variables:
+- `CLOUDFLARE_API_TOKEN`: account Workers Scripts Edit; zone `kleavox.xyz`
+  Zone Read, Workers Routes Edit, DNS Edit.
+- `CLOUDFLARE_ACCOUNT_ID`
 
-```text
-APP_ROOT_DOMAIN
-WORKER_PREFIX        (same value as the Kleavox monorepo deploy)
-CONTACT_EMAIL        (your personal inbox — contact-form messages land here)
-FROM_EMAIL           (e.g. Portfolio <no-reply@<root-domain>>)
-```
+## Env (scripts only; the site and the build need none)
 
-Secrets:
+| Name                | Used by                                    | Default            |
+| ------------------- | ------------------------------------------ | ------------------ |
+| `DELTAT32_HARDWARE` | `models:deltat32`, `models:clusters`       | none, required     |
+| `KICAD_CLI`         | `models:deltat32`                          | `kicad-cli` on PATH |
 
-```text
-CLOUDFLARE_API_TOKEN
-CLOUDFLARE_ACCOUNT_ID
-RESEND_API_KEY
-TURNSTILE_SITE_KEY
-TURNSTILE_SECRET_KEY
-```
+## Maintenance
 
-Run the `Deploy Portfolio` workflow with `domains=none` first, then
-`domains=canonical` once verified.
-
-## Contact form
-
-The contact form posts to `/api/contact`; the worker relays each message
-through Resend **outbound** straight to `CONTACT_EMAIL` (your personal inbox),
-with the visitor's address set as `reply_to` so you can just hit reply. There
-is no inbound mailbox to monitor — no MX records or Resend "Receiving" domain
-are needed. The only Resend setup is verifying the sending domain used by
-`FROM_EMAIL`, plus Turnstile hostname authorization for `port.<root-domain>`.
+- **Copy:** edit `content.json`. Every `/work/<slug>/` page, the sitemap and the
+  OG tags come from it at build.
+- **New project:** add it to `projects`, then to `groups` (and `selected` if it
+  goes on the home page), then redraw the OG cards.
+- **OG cards, touch icon, board pictures:** `python scripts/build-og.py
+  deltat32=<light.png> deltat32@dark=<dark.png>`. How to take the board shots is
+  in the script's docstring. Run it after changing copy, colours or the mark.
+- **Board model:** `DELTAT32_HARDWARE=<path> pnpm models:deltat32`, then
+  `pnpm models:clusters`, then `pnpm models:build`. The output in
+  `app/public/models/` is committed; the build never needs KiCad.
+- **Favicon:** `app/public/favicon.svg`, `Mark.tsx` (header, footer) and
+  `mark_image()` in `build-og.py` draw the same mark. Change all three.
+- **Theme script:** the inline script in `app/index.html` is allowed by its hash
+  in `app/public/_headers`. Change one, change the other (`theme.test.ts`).
+- **Domain:** change `origin` in `content.json` and both routes in
+  `worker/wrangler.jsonc` together (`deploy-config.test.mjs`).
+- **DNS:** keep the MX and TXT records of `kleavox.xyz`; they carry mail for
+  `hello@kleavox.xyz`.
+- **Old URLs:** `/hardware/*` is redirected in `app/public/_redirects`.
+- **Bot Fight Mode** may challenge `curl`; check the site in a browser.

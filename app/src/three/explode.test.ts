@@ -113,9 +113,9 @@ describe("slabOf", () => {
   it("memakai node lapisan papan saat ada", () => {
     const scene = new Object3D();
     const layer = new Object3D();
-    layer.name = "Keel_PCB_Top";
+    layer.name = "Board_PCB_Top";
     scene.add(layer);
-    expect(slabOf(scene, ["Keel_PCB_Top"])).toBeInstanceOf(Box3);
+    expect(slabOf(scene, ["Board_PCB_Top"])).toBeInstanceOf(Box3);
   });
 
   it("jatuh ke irisan tipis di tengah saat tidak ada lapisan dikenali", () => {
@@ -154,7 +154,7 @@ describe("resolveComponentName", () => {
 
   it("mengembalikan null saat tidak ada leluhur komponen (mis. lapisan papan)", () => {
     const layer = new Object3D();
-    layer.name = "Keel_PCB_Silkscreen_Top";
+    layer.name = "Board_PCB_Silkscreen_Top";
     const mesh = new Object3D();
     mesh.name = "SOIC-8_39x49mm_P127mm_1";
     layer.add(mesh);

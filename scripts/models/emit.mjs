@@ -29,7 +29,6 @@ ${body}
 } as const;
 
 export type BoardModelId = keyof typeof BOARD_MODELS;
-export type BoardModel = (typeof BOARD_MODELS)[BoardModelId];
 `;
   writeFileSync(outPath, source, "utf8");
 }

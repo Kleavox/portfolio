@@ -6,11 +6,11 @@ vi.mock("./ExplodedBoard", () => ({ default: () => null }));
 import BoardViewer from "./BoardViewer";
 import { beatsFor } from "./reveal";
 
-const beats = beatsFor("keel");
+const beats = beatsFor("deltat32");
 
 function partAt(index: number) {
   const beat = beats[index];
-  if (!beat) throw new Error(`beat ${index} tidak ada; keel hanya punya ${beats.length}`);
+  if (!beat) throw new Error(`beat ${index} tidak ada; deltat32 hanya punya ${beats.length}`);
   return beat.part;
 }
 const TRACK_HEIGHT = 4000;
@@ -51,49 +51,53 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+function leftAt(mark: HTMLElement, width: number): number {
+  const expression = mark.style.left
+    .replace(/calc\(/g, "(")
+    .replace(/(-?\d*\.?\d+)%/g, (_, n: string) => `(${n} * ${width} / 100)`)
+    .replace(/(-?\d*\.?\d+)rem/g, (_, n: string) => `(${n} * 16)`);
+  if (!/^[\d\s.()+\-*/]+$/.test(expression)) throw new Error(`cannot read left: ${mark.style.left}`);
+  return Number(new Function(`return ${expression}`)());
+}
+
 describe("BoardViewer", () => {
   it("tidak menaruh aria-live pada keterangan yang berubah tiap gulir", () => {
-    render(<BoardViewer modelId="keel" />);
+    render(<BoardViewer modelId="deltat32" />);
     const caption = screen.getByText(partAt(0).part);
     expect(caption.closest("[aria-live]")).toBeNull();
   });
 
   it("menyediakan satu live region khusus yang tersembunyi", () => {
-    render(<BoardViewer modelId="keel" />);
+    render(<BoardViewer modelId="deltat32" />);
     expect(document.querySelectorAll('[aria-live]')).toHaveLength(1);
     expect(announcer()).toHaveClass("sr-only");
   });
 
   it("menahan penanda penggaris di dalam wadahnya pada gulir penuh", async () => {
-    render(<BoardViewer modelId="keel" />);
+    render(<BoardViewer modelId="deltat32" />);
     const mark = document.querySelector<HTMLElement>(".inset-y-1");
     if (!mark) throw new Error("penanda penggaris tidak ditemukan");
 
-    expect(mark.style.left).toBe("calc(0.5rem + 0 * (100% - 1rem))");
+    expect(leftAt(mark, 400)).toBeCloseTo(8);
 
     await scrollTo(1);
 
-    expect(mark.style.left).not.toBe("100%");
-    expect(mark.style.left).toContain("calc");
-    expect(mark.style.left).toContain("100% - 1rem");
+    expect(leftAt(mark, 400)).toBeCloseTo(392);
   });
 
   it("menggerakkan penanda sebanding dengan kemajuan gulir", async () => {
-    render(<BoardViewer modelId="keel" />);
+    render(<BoardViewer modelId="deltat32" />);
     const mark = document.querySelector<HTMLElement>(".inset-y-1");
     if (!mark) throw new Error("penanda penggaris tidak ditemukan");
 
     await scrollTo(0.25);
-    const quarter = mark.style.left;
+    expect(leftAt(mark, 400)).toBeCloseTo(8 + 0.25 * 384);
     await scrollTo(0.75);
-
-    expect(quarter).not.toBe(mark.style.left);
-    expect(quarter).toContain("0.25");
-    expect(mark.style.left).toContain("0.75");
+    expect(leftAt(mark, 400)).toBeCloseTo(8 + 0.75 * 384);
   });
 
   it("belum mengumumkan apa pun sebelum gulir berhenti", async () => {
-    render(<BoardViewer modelId="keel" />);
+    render(<BoardViewer modelId="deltat32" />);
     expect(announcer()).toHaveTextContent("");
 
     await scrollTo((2 + 0.5) / beats.length);
@@ -101,7 +105,7 @@ describe("BoardViewer", () => {
   });
 
   it("mengumumkan sekali setelah gulir mengendap", async () => {
-    render(<BoardViewer modelId="keel" />);
+    render(<BoardViewer modelId="deltat32" />);
     await scrollTo((2 + 0.5) / beats.length);
 
     await act(async () => {
@@ -113,7 +117,7 @@ describe("BoardViewer", () => {
   });
 
   it("melewati beat yang tergulir cepat dan hanya menyebut yang terakhir", async () => {
-    render(<BoardViewer modelId="keel" />);
+    render(<BoardViewer modelId="deltat32" />);
 
     for (const index of [1, 2, 3, 4]) {
       await scrollTo((index + 0.5) / beats.length);

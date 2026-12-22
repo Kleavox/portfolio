@@ -5,41 +5,20 @@ import { fileURLToPath } from "node:url";
 
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
 const DIST = resolve(SCRIPT_DIR, "../app/dist");
-const BOARDS = resolve(SCRIPT_DIR, "../app/src/data/boards.ts");
-const PROFILE = resolve(SCRIPT_DIR, "../app/src/data/profile.ts");
+const CONTENT = resolve(SCRIPT_DIR, "../app/src/data/content.json");
 const source = join(DIST, "index.html");
 
-function fieldOf(block, name) {
-  const pattern = new RegExp(
-    "(?:^|[^A-Za-z0-9_$])" + name + ':\\s*(?:\\n\\s*)?"((?:[^"\\\\]|\\\\.)*)"',
-  );
-  const match = block.match(pattern);
-  return match ? match[1].replace(/\\"/g, '"') : null;
-}
-
-const boards = readFileSync(BOARDS, "utf8")
-  .split("\n  {\n")
-  .slice(1)
-  .map((block) => ({
-    slug: fieldOf(block, "slug"),
-    designation: fieldOf(block, "designation"),
-    codename: fieldOf(block, "codename"),
-    summary: fieldOf(block, "summary"),
-  }))
-  .filter((board) => board.slug);
-
-if (boards.length === 0) {
-  console.error(`no boards found in ${BOARDS} - the shape of that file must have changed`);
+const { origin, profile, projects } = JSON.parse(readFileSync(CONTENT, "utf8"));
+if (!Array.isArray(projects) || projects.length === 0) {
+  console.error(`no projects found in ${CONTENT}`);
   process.exit(1);
 }
+const name = profile.name;
 
-const profileSource = readFileSync(PROFILE, "utf8");
-const name = fieldOf(profileSource, "name") ?? "";
-const intro = fieldOf(profileSource, "intro") ?? "";
-
-const ORIGIN = (process.env.PUBLIC_PORTFOLIO_ORIGIN ?? "").replace(/\/$/, "");
-if (!ORIGIN) {
-  console.warn("PUBLIC_PORTFOLIO_ORIGIN unset: emitting without og:url or og:image");
+const ORIGIN = String(origin ?? "").replace(/\/$/, "");
+if (!/^https:\/\/[a-z0-9.-]+$/.test(ORIGIN)) {
+  console.error(`content.json needs an https origin, got ${JSON.stringify(origin)}`);
+  process.exit(1);
 }
 
 const escape = (value) =>
@@ -50,7 +29,6 @@ const escape = (value) =>
     .replace(/"/g, "&quot;");
 
 function ogImageFor(slug) {
-  if (!ORIGIN) return null;
   for (const file of [slug ? `og/${slug}.png` : null, "og/default.png"]) {
     if (file && existsSync(join(DIST, file))) return `${ORIGIN}/${file}`;
   }
@@ -66,7 +44,7 @@ function head({ title, description, path, slug }) {
     `<meta property="og:type" content="website" />`,
     `<meta property="og:site_name" content="${escape(name)}" />`,
   ];
-  if (ORIGIN) {
+  if (path) {
     tags.push(`<meta property="og:url" content="${escape(ORIGIN + path)}" />`);
     tags.push(`<link rel="canonical" href="${escape(ORIGIN + path)}" />`);
   }
@@ -113,24 +91,23 @@ const shell = readFileSync(source, "utf8");
 writeFileSync(
   source,
   render(shell, {
-    title: `${name} · hardware and systems`,
-    description: intro,
+    title: name,
+    description: profile.headline,
     path: "/",
     slug: null,
   }),
 );
 
-for (const board of boards) {
-  const label = board.codename ? `${board.designation} · ${board.codename}` : board.designation;
-  const dir = join(DIST, "hardware", board.slug);
+for (const project of projects) {
+  const dir = join(DIST, "work", project.slug);
   mkdirSync(dir, { recursive: true });
   writeFileSync(
     join(dir, "index.html"),
     render(shell, {
-      title: `${label} · ${name}`,
-      description: board.summary ?? intro,
-      path: `/hardware/${board.slug}`,
-      slug: board.slug,
+      title: `${project.name} – ${name}`,
+      description: project.description ?? project.summary ?? profile.headline,
+      path: `/work/${project.slug}/`,
+      slug: project.slug,
     }),
   );
 }
@@ -140,12 +117,19 @@ writeFileSync(
   render(shell, {
     title: `Not found · ${name}`,
     description: "No route to that page.",
-    path: "/404",
+    path: null,
     slug: null,
   }),
 );
 
-console.log(
-  `emitted ${boards.length} board routes + 404.html` +
-    (ORIGIN ? ` for ${ORIGIN}` : " without absolute tags"),
+const pages = ["/", ...projects.map((project) => `/work/${project.slug}/`)];
+writeFileSync(
+  join(DIST, "sitemap.xml"),
+  '<?xml version="1.0" encoding="UTF-8"?>\n' +
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+    pages.map((page) => `  <url><loc>${escape(ORIGIN + page)}</loc></url>\n`).join("") +
+    "</urlset>\n",
 );
+writeFileSync(join(DIST, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${ORIGIN}/sitemap.xml\n`);
+
+console.log(`emitted ${projects.length} project routes, 404.html, sitemap.xml and robots.txt for ${ORIGIN}`);

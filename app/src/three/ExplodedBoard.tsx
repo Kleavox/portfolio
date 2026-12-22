@@ -211,7 +211,7 @@ export default function ExplodedBoard({
                 ref={(element) => {
                   anchorRefs.current[index] = element;
                 }}
-                className="flex items-center gap-2 font-mono text-[0.68rem] leading-tight"
+                className="kvx-ui flex items-center gap-2 text-[0.8rem] leading-tight"
               >
                 <span
                   aria-hidden="true"

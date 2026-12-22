@@ -1,0 +1,5 @@
+/hardware/deltat32 /work/deltat32/ 301
+/hardware/deltat32/ /work/deltat32/ 301
+/hardware /#work 301
+/hardware/ /#work 301
+/hardware/* /#work 301

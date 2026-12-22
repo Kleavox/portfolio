@@ -21,7 +21,3 @@ export function useBoardModel(modelId: BoardModelId): BoardModelData {
     return { scene, nodes, bounds: new Box3().setFromObject(scene) };
   }, [gltf]);
 }
-
-export function preloadBoard(modelId: BoardModelId): void {
-  useGLTF.preload(BOARD_MODELS[modelId].file, false, true);
-}

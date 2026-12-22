@@ -1,14 +1,15 @@
 #!/usr/bin/env node
 import { execFileSync } from "node:child_process";
-import { mkdirSync, rmSync, statSync } from "node:fs";
+import { mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { NodeIO } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import { MeshoptDecoder } from "meshoptimizer";
 import { normalizeDocument } from "./models/normalize.mjs";
-import { BOARD_SPECS, SOURCE_DIR } from "./models/specs.mjs";
+import { BOARD_SPECS } from "./models/specs.mjs";
 import { boundingBoxes, collectEntities, compareBoundingBoxes, validateStructure } from "./models/validate.mjs";
 import { emitModelsModule } from "./models/emit.mjs";
+import { stripMetadata } from "./models/strip.mjs";
 
 const OUT_DIR = resolve("app/public/models");
 const TMP_DIR = resolve("node_modules/.cache/models");
@@ -25,7 +26,7 @@ const gltf = (args) =>
 const megabytes = (bytes) => (bytes / 1048576).toFixed(2);
 
 async function buildBoard(id, spec) {
-  const source = spec.sourcePath ? resolve(spec.sourcePath) : join(SOURCE_DIR, spec.source);
+  const source = resolve(spec.sourcePath);
   const original = await io.read(source);
   const before = boundingBoxes(original);
 
@@ -39,6 +40,7 @@ async function buildBoard(id, spec) {
 
   const out = join(OUT_DIR, `${id}.glb`);
   gltf(["meshopt", stage("c"), out, "--level", "high"]);
+  writeFileSync(out, stripMetadata(readFileSync(out)));
 
   const result = await io.read(out);
   const errors = [

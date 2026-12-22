@@ -2,14 +2,17 @@ import { Route, Routes } from "react-router";
 import ScrollToHash from "./components/ScrollToHash";
 import SiteFooter from "./components/SiteFooter";
 import SiteHeader from "./components/SiteHeader";
-import BoardDetail from "./routes/BoardDetail";
 import Landing from "./routes/Landing";
 import NotFound from "./routes/NotFound";
+import WorkDetail from "./routes/WorkDetail";
 
 export default function App() {
   return (
     <>
-      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:p-4">
+      <a
+        href="#main"
+        className="kvx-ui sr-only focus:not-sr-only focus:absolute focus:z-30 focus:bg-paper focus:p-4"
+      >
         Skip to content
       </a>
       <ScrollToHash />
@@ -17,7 +20,7 @@ export default function App() {
       <main id="main">
         <Routes>
           <Route path="/" element={<Landing />} />
-          <Route path="/hardware/:slug" element={<BoardDetail />} />
+          <Route path="/work/:slug" element={<WorkDetail />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>

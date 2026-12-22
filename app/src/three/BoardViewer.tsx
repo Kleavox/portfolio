@@ -84,8 +84,8 @@ export default function BoardViewer({ modelId }: { modelId: BoardModelId }) {
                 </span>{" "}
                 <span className={tone.text}>{beat.group}</span>
               </p>
-              <p className="mt-2 max-w-xs text-[0.95rem] font-medium leading-snug sm:max-w-sm">
-                <span className="font-mono text-ink">{beat.part.ref}</span>{" "}
+              <p className="kvx-ui mt-2 max-w-xs text-base font-medium leading-snug sm:max-w-sm">
+                <span className="font-semibold text-ink">{beat.part.ref}</span>{" "}
                 <span className="text-ink">{beat.part.part}</span>
                 <span className="text-muted">, {beat.part.role}</span>
               </p>

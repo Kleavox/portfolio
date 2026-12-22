@@ -17,7 +17,6 @@ const GROUP_ORDER: readonly PartGroup[] = [
   "sensing",
   "protection",
   "interface",
-  "mechanical",
   "passive",
 ];
 
@@ -161,12 +160,8 @@ export function locate(progress: number, count: number): { index: number; local:
   return { index, local: Math.min(1, scaled - index) };
 }
 
-export const HEIGHT_PER_BEAT = 85;
+const HEIGHT_PER_BEAT = 85;
 
 export function trackHeightVh(beatCount: number): number {
   return 100 + beatCount * HEIGHT_PER_BEAT;
-}
-
-export function layersOf(modelId: BoardModelId): ReadonlySet<string> {
-  return new Set(BOARD_MODELS[modelId].layers);
 }
